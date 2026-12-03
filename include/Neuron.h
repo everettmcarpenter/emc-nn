@@ -1,8 +1,18 @@
 #ifndef NEURON_H
      #define NEURON_H
 
-#include <cstdint>
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//          includes
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    #include <cstddef>
+    #include <cstdint>
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//          declarations
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 // forward defs
 class Neuron;
 struct NeuronConnections;
@@ -18,12 +28,18 @@ struct NeuronConnections
 {
     ~NeuronConnections()
     {
+        disconnect(); // disconnect any connections we had
+        delete[] weights; // delete our weights
+    }
+
+    void disconnect()
+    {
         for( size_t i = 0; i < num_inputs; i++ )
         {
-            delete inputs[i];
+            inputs[i] = NULL; // don't delete, just stop pointing to them
         }
-
-        delete[] weights; delete[] inputs;
+        // bye
+        inputs = NULL;
     }
 
     double*  weights; // weights of neurons

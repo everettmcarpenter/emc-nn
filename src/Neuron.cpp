@@ -23,12 +23,13 @@
 double Neuron::tick()
 {
     // running summation
-    double sum = 0;
+    double sum = 0.0;
 
     // weighted sum of inputs
     for( size_t i = 0; i < connections.num_inputs; i++ )
     {
-        sum += connections.weights[i] * connections.inputs[i]->_activation;
+        if( connections.inputs[i] ) // make sure the neuron we were connected to at some point in time still exists
+            sum += connections.weights[i] * connections.inputs[i]->_activation;
     }
 
     // activation ( need to program the activation functions )
