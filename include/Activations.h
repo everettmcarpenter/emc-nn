@@ -40,9 +40,9 @@ T binary( T in )
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-//      name:: Neuron::tick
+//      name:: sigmoid
 //      type:: function
-//      desc:: pretty common one ( -1, 1 )
+//      desc:: pretty common one ( -1, 1 ) classic
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 template<typename T>
