@@ -9,19 +9,17 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //          definitions   
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: identity
 //      type:: activation function ( whatever )
 //      desc:: yeah
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T identity( T in )
+static double identity( double in )
 {
     return in;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: binary
@@ -29,15 +27,17 @@ T identity( T in )
 //      desc:: 1 if equal to or over 0, 0 if under 
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T binary( T in )
+static double binary( double in )
 {
-    T retval = -1;
+    double retval = -1;
     if( in < 0 )
         retval = 0;
     else if( in >= 0 )
         retval = 1;
+    return retval;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: sigmoid
@@ -45,11 +45,12 @@ T binary( T in )
 //      desc:: pretty common one ( -1, 1 ) classic
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T sigmoid( T in )
+static double sigmoid( double in )
 {
     return 1.0 / ( 1.0 + std::exp( -1.0 * in ) );
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: softsign
@@ -57,11 +58,12 @@ T sigmoid( T in )
 //      desc:: also pretty common ( -1, 1 )
 //      note::
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T softsign( T in )
+static double softsign( double in )
 {
     return in / ( 1.0 + std::abs( in ) );
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: relu
@@ -69,15 +71,17 @@ T softsign( T in )
 //      desc:: suuuuuppppperrr common [0, inf)
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T relu( T in )
+static double relu( double in )
 {
-    T retval;
+    double retval;
     if( in <= 0 )
         retval = 0;
     else if( in > 0 )
         retval = in;
+    return retval;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: softplus
@@ -85,11 +89,12 @@ T relu( T in )
 //      desc:: ln based ( 0, inf )
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T softplus( T in )
+static double softplus( double in )
 {
     return std::log( 1.0 + std::exp( in ) );
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: leaky relu
@@ -97,15 +102,17 @@ T softplus( T in )
 //      desc:: relu with a soft side ( -inf, inf )
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T leakyrelu( T in ) 
+static double leakyrelu( double in ) 
 {
-    T retval;
+    double retval;
     if( in <= 0 )
         retval = 0.01 * in;
     else if( in > 0 )
         retval = in;
+    return retval;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: silu
@@ -113,8 +120,7 @@ T leakyrelu( T in )
 //      desc:: sigmoid lu ( cool ), [-0.278, inf ) ( look it up )
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-template<typename T>
-T silu( T in )
+static double silu( double in )
 {
     return in / ( 1.0 + std::exp( -1.0 * in ) );
 }
