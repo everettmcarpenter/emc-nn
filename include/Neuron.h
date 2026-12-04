@@ -6,6 +6,7 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     #include <cstddef>
     #include <cstdint>
+    #include "Activations.h"
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 
@@ -16,6 +17,7 @@
 // forward defs
 class Neuron;
 struct NeuronConnections;
+void disconnect( NeuronConnections &connections );
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: NeuronConnections
@@ -26,25 +28,14 @@ struct NeuronConnections;
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 struct NeuronConnections 
 {
-    ~NeuronConnections()
-    {
-        disconnect(); // disconnect any connections we had
-        delete[] weights; // delete our weights
-    }
+    ~NeuronConnections();
 
-    void disconnect()
-    {
-        for( size_t i = 0; i < num_inputs; i++ )
-        {
-            inputs[i] = NULL; // don't delete, just stop pointing to them
-        }
-        // bye
-        inputs = NULL;
-    }
+    int init( uint16_t n ); // allocate memory for weights
+    int connect( Neuron** inNeurons, uint16_t nInputs ); // connect some neurons
 
-    double*  weights; // weights of neurons
-    uint16_t num_inputs; // length of inputs
-    Neuron** inputs; // pointers to inputs 
+    double*  weights = nullptr ; // weights of neurons
+    uint16_t num_inputs = 0; // length of inputs
+    Neuron** inputs = nullptr; // pointers to inputs 
 };
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -59,21 +50,33 @@ struct NeuronConnections
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 class Neuron
 {
+public:
+    // constructor
+    Neuron( uint16_t inputs );
+    // constructor pt2
+    Neuron( Neuron** inNeurons, uint16_t inputs );
     // tick calculates activation
     double tick();
     // retrieve the last calculated activation
-    double activation();
+    double activation() const;
     // retrieve the current bias
-    double bias(); 
+    double bias() const; 
     // set the bias
     void bias( double n_bias );
+    // connect a neuron
+    int connect( Neuron** input, uint16_t nInputs );
 
+private:
     // connections
     NeuronConnections connections;
     // latest activation
-    double _activation;
+    double _activation = 0.0;
     // bias
-    double _bias; 
+    double _bias = 0.0; 
+    // are we configured
+    bool configured = false;
+    // activation function ( sigmoid by default )
+    double ( *activationFunction )( double ) = sigmoid;
 };
 
 #endif /* NEURON_H */

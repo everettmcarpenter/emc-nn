@@ -5,7 +5,6 @@
 //          includes
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     #include "../include/Neuron.h"
-    #include "../include/Activations.h"
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 
@@ -13,6 +12,122 @@
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //          definitions   
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//          neuronconnections
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//      name:: ~NeuronConnections
+//      type:: destructor
+//      args:: free up memory we had and disconnect
+//      desc:: how to destroy a neuronconnections struct
+//      note:: 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+NeuronConnections::~NeuronConnections()
+{
+    disconnect( *this ); // disconnect any connections we had
+    delete[] weights; // delete our weights
+}
+
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//      name:: NeuronConnections::init
+//      type:: function
+//      args:: number of inputs
+//      desc:: allocate memory for the weights needed to accomodate n inputs
+//      note:: weights are not dynamic
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+int NeuronConnections::init( uint16_t n )
+{
+    if( weights != nullptr )
+        return 1;
+
+    num_inputs = n; // num
+    weights = new double[num_inputs]; // done
+    return 0;
+}
+
+
+
+int NeuronConnections::connect( Neuron** inNeurons, uint16_t n )
+{
+    if( weights == nullptr ) // if we haven't initialized
+        init( n );
+
+    if( n != num_inputs ) // if we have initialized and our given numer of inputs is different than ours
+        return 1;
+
+    for( size_t i = 0; i < num_inputs; i++ )
+    {
+        if( !inNeurons[i] ) // if a single neuron in our given list of inputs is invalid, wrap up
+        {
+            disconnect( *this );
+            return 1;
+        }
+        else // if not, add it to the inputs list
+        {
+            inputs[i] = inNeurons[i];
+        }
+    }
+
+    // good to go
+    return 0;
+}
+
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//      name:: disconnect
+//      type:: function
+//      args:: reference to neuron connections to be disconnected
+//      desc:: disonnect any connections a neuron may have
+//      note:: 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+void disconnect( NeuronConnections &connections ) 
+{
+    for( size_t i = 0; i < connections.num_inputs; i++ )
+    {
+        connections.inputs[i] = NULL; // don't delete, just stop pointing to them
+    }
+    // bye
+    connections.inputs = NULL;
+}
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+
+
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+//          neuron
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Neuron::Neuron( uint16_t inputs )
+{
+    if( connections.init( inputs ) )
+        configured = true;
+}
+
+Neuron::Neuron( Neuron** inNeurons, uint16_t inputs )
+{
+    if( connections.connect( inNeurons, inputs ) )
+        configured = true;
+}
+
+int Neuron::connect( Neuron** input, uint16_t nInputs )
+{
+    if( connections.connect( input, nInputs ) )
+    {
+        configured = true;
+        return 0;
+    }
+    else 
+    {
+        return 1;
+    }
+}
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: Neuron::tick
@@ -34,11 +149,13 @@ double Neuron::tick()
 
     // activation ( need to program the activation functions )
     // _activation = f( sum + bias )
-    _activation = sum + _bias;
+    _activation = activationFunction( sum + _bias );
 
     // return!
     return _activation;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: Neuron::activation
@@ -46,11 +163,13 @@ double Neuron::tick()
 //      desc:: get last activation
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-double Neuron::activation()
+double Neuron::activation() const
 {
     // return!
     return _activation;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: Neuron::bias
@@ -58,11 +177,13 @@ double Neuron::activation()
 //      desc:: get current bias
 //      note:: 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-double Neuron::bias()
+double Neuron::bias() const
 {
     // return!
     return _bias;
 }
+
+
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //      name:: Neuron::bias( double n_bias )
